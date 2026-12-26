@@ -1,1 +1,165 @@
 
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111011">
+<title>TOGETHER 💜</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#111011;color:white;font-family:Arial,sans-serif;padding-bottom:90px}
+header{padding:25px 20px}
+h1{color:#c45ae0;font-size:30px;margin:0}
+.sub{color:#aaa;margin-top:8px}
+h2{font-size:25px}
+main{padding:0 18px}
+.card{background:#302333;border:1px solid #55415b;border-radius:25px;padding:24px;margin:18px 0}
+.progress{width:180px;height:180px;border-radius:50%;border:13px solid #a93ed0;border-left-color:#191619;border-bottom-color:#191619;display:grid;place-items:center;margin:25px auto}
+.progress strong{font-size:36px}
+.center{text-align:center}
+button{border:0;border-radius:25px;padding:13px 18px;background:#b449d0;color:white;font-weight:bold;font-size:15px;cursor:pointer;margin:4px}
+button.secondary{background:#49344d}
+input,select{width:100%;padding:14px;margin:8px 0;background:#242124;color:white;border:1px solid #66516c;border-radius:12px;font-size:16px}
+.item{background:#211e22;border:1px solid #514453;border-radius:14px;padding:15px;margin:10px 0}
+.muted{color:#aaa}
+nav{position:fixed;bottom:0;left:0;right:0;background:#1b191d;display:flex;justify-content:space-around;padding:12px 3px;z-index:5}
+nav button{background:transparent;color:#aaa;padding:8px 4px;font-size:12px;margin:0}
+nav button.active{color:#d46bea}
+.page{display:none}
+.page.active{display:block}
+label{color:#c9a8d1}
+</style>
+</head>
+<body>
+<header>
+<h1>Together ♥</h1>
+<div class="sub">Small steps, big dreams. Cresciamo insieme! ♡</div>
+</header>
+<main>
+<section id="home" class="page active">
+<h2>Ciao! 💜</h2>
+<div class="card center">
+<div class="muted">I tuoi progressi</div>
+<div class="progress"><strong id="percent">0%</strong></div>
+<div id="count" class="muted">0 obiettivi completati</div>
+<p>Insieme andiamo più lontano. Cresciamo insieme! ♡</p>
+<button onclick="show('goals')">＋ Nuovo traguardo</button>
+<button onclick="show('sport')">🏋 Registra allenamento</button>
+</div>
+<h2>I tuoi traguardi</h2>
+<div id="homeGoals"></div>
+</section>
+
+<section id="goals" class="page">
+<h2>Obiettivi</h2>
+<div class="card">
+<h3>Nuovo obiettivo 💜</h3>
+<input id="goalName" placeholder="Scrivi il tuo obiettivo">
+<select id="goalType">
+<option value="Insieme">Insieme</option>
+<option value="Personale">Personale</option>
+</select>
+<button onclick="addGoal()">＋ Aggiungi obiettivo</button>
+</div>
+<div id="goalList"></div>
+</section>
+
+<section id="sport" class="page">
+<h2>Sport 🏋</h2>
+<div class="card">
+<h3>Registra allenamento</h3>
+<input id="sportName" placeholder="Tipo di attività">
+<input id="sportDate" type="date">
+<input id="sportNotes" placeholder="Note (facoltative)">
+<button onclick="addSport()">Salva allenamento</button>
+</div>
+<div id="sportList"></div>
+</section>
+
+<section id="calendar" class="page">
+<h2>Calendario 📅</h2>
+<div class="card">
+<h3>Nuovo evento</h3>
+<input id="eventName" placeholder="Nome dell'evento">
+<input id="eventDate" type="date">
+<button onclick="addEvent()">＋ Aggiungi evento</button>
+</div>
+<div id="eventList"></div>
+</section>
+
+<section id="friends" class="page">
+<h2>Amiche ♡</h2>
+<div class="card center">
+<h3>Cresciamo insieme!</h3>
+<p>TOGETHER è il nostro spazio per motivarci e raggiungere nuovi traguardi.</p>
+<p class="muted">La condivisione dei dati tra account sarà aggiunta in una prossima versione.</p>
+</div>
+</section>
+</main>
+
+<nav>
+<button class="active" onclick="show('home',this)">♡<br>Home</button>
+<button onclick="show('goals',this)">◎<br>Obiettivi</button>
+<button onclick="show('sport',this)">🏋<br>Sport</button>
+<button onclick="show('calendar',this)">▦<br>Calendario</button>
+<button onclick="show('friends',this)">♧<br>Amiche</button>
+</nav>
+
+<script>
+const get=(key)=>JSON.parse(localStorage.getItem(key)||"[]");
+const save=(key,data)=>localStorage.setItem(key,JSON.stringify(data));
+
+function show(id,btn){
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+if(btn)btn.classList.add('active');
+render();
+}
+function addGoal(){
+let name=document.getElementById('goalName').value.trim();
+if(!name)return alert('Scrivi un obiettivo!');
+let data=get('goals');
+data.push({name,type:document.getElementById('goalType').value,done:false});
+save('goals',data);
+document.getElementById('goalName').value='';
+render();
+}
+function toggleGoal(i){
+let data=get('goals');data[i].done=!data[i].done;save('goals',data);render();
+}
+function addSport(){
+let name=document.getElementById('sportName').value.trim();
+if(!name)return alert('Inserisci un’attività!');
+let data=get('sports');
+data.push({name,date:document.getElementById('sportDate').value,notes:document.getElementById('sportNotes').value});
+save('sports',data);document.getElementById('sportName').value='';document.getElementById('sportNotes').value='';render();
+}
+function addEvent(){
+let name=document.getElementById('eventName').value.trim();
+if(!name)return alert('Inserisci un evento!');
+let data=get('events');
+data.push({name,date:document.getElementById('eventDate').value});
+save('events',data);document.getElementById('eventName').value='';render();
+}
+function render(){
+let goals=get('goals');
+let done=goals.filter(g=>g.done).length;
+let percent=goals.length?Math.round(done/goals.length*100):0;
+document.getElementById('percent').textContent=percent+'%';
+document.getElementById('count').textContent=done+' di '+goals.length+' obiettivi completati';
+let html=goals.map((g,i)=>`<div class="item"><label>${g.type}</label><p>${escapeHTML(g.name)}</p><button class="secondary" onclick="toggleGoal(${i})">${g.done?'✓ Completato':'Segna completato'}</button></div>`).join('')||'<p class="muted">Ancora nessun obiettivo. Creane uno! 💜</p>';
+document.getElementById('goalList').innerHTML=html;
+document.getElementById('homeGoals').innerHTML=html;
+document.getElementById('sportList').innerHTML=get('sports').map(s=>`<div class="item"><b>${escapeHTML(s.name)}</b><p class="muted">${escapeHTML(s.date||'Data non indicata')}</p>${escapeHTML(s.notes||'')}</div>`).join('')||'<p class="muted">Nessun allenamento registrato.</p>';
+document.getElementById('eventList').innerHTML=get('events').map(e=>`<div class="item"><b>${escapeHTML(e.name)}</b><p class="muted">${escapeHTML(e.date||'Data non indicata')}</p></div>`).join('')||'<p class="muted">Nessun evento in calendario.</p>';
+}
+function escapeHTML(s){
+return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+render();
+</script>
+</body>
+</html>
+
